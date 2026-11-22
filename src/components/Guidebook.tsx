@@ -1,14 +1,13 @@
 import React, {useEffect, useMemo, useState} from "react";
-import type {RootCragAPI} from "../api/vs.ts";
-import {config} from "../config.ts";
-import {ceilToStep, url_to_id, usePersistentState} from "../utils.ts";
+import {fetchCrags, type RootCragAPI} from "../api/vs.ts";
+import {ceilToStep, usePersistentState} from "../utils.ts";
 import {NavLink} from "react-router";
 
 import {BackHomeButton, LoadingSpinner, NBSpace, Panel} from "./utilComponents.tsx";
 import CragMap from "./CragMap.tsx";
 import {CragIndex, type Tag, TAGS} from "./CragIndex.tsx";
-import axios from "axios";
 import "bootstrap/dist/js/bootstrap.min.js"
+import CragSearch from "./CragSearch.tsx";
 
 
 /** Grades 1a, 1b, 1c, 2a ... 9c. Slider positions are indices into this list. */
@@ -179,6 +178,10 @@ function _Guidebook({crags, title, year}: {
             {title == null ? <h1>All crags</h1> : <h1>{title} ({year}) <NavLink className="link-print" to="./print"><i
                 className="bi bi-printer"></i></NavLink></h1>}
 
+            <div className="mb-2">
+                <CragSearch crags={crags} />
+            </div>
+
             <div className="accordion mb-2">
                 <div className="accordion-item">
                     <h2 className="accordion-header">
@@ -258,18 +261,7 @@ export default function Guidebook({title, year}: { title: string | undefined, ye
 
 
     useEffect(() => {
-        axios.get<RootCragAPI[]>(config.ROOT_PATH + 'root_data.json')
-            .then(r => {
-                setCrags(r.data
-                    .filter(r => r.bought)
-                    .filter(r => title == null || (r.guide.title == title && r.guide.year == year))
-                    .sort((a, b) => Number(url_to_id(a.url)) - Number(url_to_id(b.url)))
-                )
-            })
-            .catch(e => {
-                console.error(e)
-                setError(e)
-            })
+        fetchCrags(setCrags, setError, title, year)
     }, [])
 
 

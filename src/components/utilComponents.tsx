@@ -28,3 +28,7 @@ export function BackHomeButton() {
     const navigate = useNavigate();
     return <button onClick={() => navigate("/")}>← Back to home page</button>;
 }
+
+export function Error({children}: {children?: ReactNode}) {
+    return <div className="alert alert-danger">{children}</div>
+}

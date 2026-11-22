@@ -1,3 +1,7 @@
+import axios from "axios";
+import {config} from "../config.ts";
+import {url_to_id} from "../utils.ts";
+
 export interface PurchasedGuideAPI {
     title: string;
     subtitle: string;
@@ -93,4 +97,18 @@ export interface SectorInstance {
     histogram: any[];
     images: ImageAPI[];
     routes: RouteAPI[];
+}
+
+export async function fetchCrags(setCrags: (x: RootCragAPI[]) => void, setError: (x: any) => void, title?: string, year?: string) {
+    try {
+        const r = await axios.get<RootCragAPI[]>(config.ROOT_PATH + 'root_data.json');
+        setCrags(r.data
+            .filter(r_1 => r_1.bought)
+            .filter(r_2 => title == null || (r_2.guide.title == title && r_2.guide.year == year))
+            .sort((a, b) => Number(url_to_id(a.url)) - Number(url_to_id(b.url)))
+        );
+    } catch (e) {
+        console.error(e);
+        setError(e);
+    }
 }
