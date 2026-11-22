@@ -30,14 +30,13 @@ function CustomMapControl({setZoom, setCenter}: { setZoom: (x: number) => void, 
     return null;
 }
 
-function FitBoundsControl({crags, fitBoundsRef, fitBoundsOnLoad}: {
-    crags: RootCragAPI[],
-    fitBoundsRef: React.RefObject<(() => void) | null>,
-    fitBoundsOnLoad: boolean
+function FitBoundsControl({fitCragsOnLoad, fitBoundsRef}: {
+    fitCragsOnLoad: RootCragAPI[] | null,
+    fitBoundsRef: React.RefObject<((x: RootCragAPI[]) => void) | null>,
 }) {
     const map = useMap();
 
-    const _fitBounds = () => {
+    const _fitBounds = (crags: RootCragAPI[]) => {
         if (crags.length == 0) {
             return;
         } else {
@@ -51,8 +50,8 @@ function FitBoundsControl({crags, fitBoundsRef, fitBoundsOnLoad}: {
 
     useEffect(() => {
         fitBoundsRef.current = _fitBounds
-        if (fitBoundsOnLoad) {
-            _fitBounds()
+        if (fitCragsOnLoad != null) {
+            _fitBounds(fitCragsOnLoad)
         }
     }, [])
 
@@ -68,20 +67,19 @@ const DEFAULT_LT_LN = new LatLng(DEFAULT_LAT, DEFAULT_LON);
 function CragMap({crags, guidebookId}: { crags: RootCragAPI[], guidebookId: string }) {
     const [zoom, setZoom] = usePersistentState<number>(`map-zoom-${guidebookId}`, DEFAULT_ZOOM)
     const [center, setCenter] = usePersistentState<LatLng>(`map-center-${guidebookId}`, DEFAULT_LT_LN)
-    const fitBoundsRef = useRef<(() => void) | null>(null)
+    const fitBoundsRef = useRef<((x: RootCragAPI[]) => void) | null>(null)
     const firstTime = zoom == DEFAULT_ZOOM && center == DEFAULT_LT_LN
 
-    console.log("firstTime", firstTime)
 
     const handleClickResetView = () => {
-        fitBoundsRef.current!()
+        fitBoundsRef.current!(crags)
     }
 
 
     return (
         <MapContainer style={{height: "400px"}} center={center} zoom={zoom} scrollWheelZoom={true}>
             <CustomMapControl setZoom={setZoom} setCenter={setCenter}/>
-            <FitBoundsControl crags={crags} fitBoundsRef={fitBoundsRef} fitBoundsOnLoad={firstTime} />
+            <FitBoundsControl fitCragsOnLoad={firstTime ? crags : null} fitBoundsRef={fitBoundsRef} />
             <button type="button"
                     className="btn btn-light btn-outline-dark btn-sm"
                     style={{zIndex: 1000, position: "absolute", top: 10, right: 10}}
