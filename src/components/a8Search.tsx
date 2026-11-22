@@ -56,13 +56,13 @@ function A8Search({text, type, renderItem, popupPosition}: {
             return <div className="alert alert-warning">No results</div>
         } else {
             return (
-                // <div className="table-responsive">
+                <div className="table-responsive">
                     <table className="table table-light table-striped mb-0">
                         <tbody>
                             {searchResults.map(renderItem)}
                         </tbody>
                     </table>
-                // </div>
+                </div>
             )
         }
     }
@@ -87,7 +87,7 @@ function A8Search({text, type, renderItem, popupPosition}: {
                 arrow={false}
                 ref={refResults}
             >
-                <div className="bg-dark-subtle rounded-3 p-2">
+                <div className="bg-dark-subtle rounded-3 p-2" style={{maxWidth: "85vw", overflowX: "auto"}}>
                     {popupInner()}
                 </div>
             </Popup>
