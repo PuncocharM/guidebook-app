@@ -1,13 +1,14 @@
 import React, {useEffect, useMemo, useState} from "react";
 import type {RootCragAPI} from "../api/vs.ts";
 import {config} from "../config.ts";
-import {ceilToStep, normalizeText, url_to_id, usePersistentState} from "../utils.ts";
+import {ceilToStep, url_to_id, usePersistentState} from "../utils.ts";
 import {NavLink} from "react-router";
 
 import {BackHomeButton, LoadingSpinner, NBSpace, Panel} from "./utilComponents.tsx";
 import CragMap from "./CragMap.tsx";
 import {CragIndex, type Tag, TAGS} from "./CragIndex.tsx";
 import axios from "axios";
+import "bootstrap/dist/js/bootstrap.min.js"
 
 
 /** Grades 1a, 1b, 1c, 2a ... 9c. Slider positions are indices into this list. */
@@ -35,46 +36,11 @@ function matchesOpenRange(value: number, [lo, hi]: OpenRange): boolean {
 }
 
 
-function FilterField({label, active, onReset, className, children}: {
+function RangeFilter({label, active, onReset, className, min, max, step, lo, hi, format, onChange}: {
     label: string
     active: boolean
     onReset: () => void
     className?: string
-    children: React.ReactNode
-}) {
-    return <div className={className}>
-        <div className="d-flex justify-content-between align-items-center mb-1">
-            <span className="fw-semibold">{label}</span>
-            <button type="button" className="btn btn-sm btn-outline-secondary py-0" disabled={!active}
-                    onClick={onReset} title={`Reset ${label.toLowerCase()} filter`}>
-                <i className="bi bi-x-circle"></i><NBSpace/>Reset
-            </button>
-        </div>
-        {children}
-    </div>
-}
-
-function MultipleChoiceFilter({idPrefix, options, selected, onChange}: {
-    idPrefix: string
-    options: Tag[]
-    selected: string[]
-    onChange: (selected: string[]) => void
-}) {
-    return <div className="d-flex flex-wrap gap-1">
-        {options.map((o, i) => {
-            const id = `${idPrefix}-${i}`
-            const checked = selected.includes(o.value)
-            return <React.Fragment key={o.value}>
-                <input type="checkbox" className="btn-check" id={id} autoComplete="off" checked={checked}
-                       onChange={() => onChange(checked ? selected.filter(v => v !== o.value) : [...selected, o.value])}/>
-                <label className="btn btn-sm btn-outline-primary" htmlFor={id}>{o.label}</label>
-            </React.Fragment>
-        })}
-    </div>
-}
-
-
-function RangeFilter({min, max, step, lo, hi, format, onChange}: {
     min: number
     max: number
     step: number
@@ -92,8 +58,17 @@ function RangeFilter({min, max, step, lo, hi, format, onChange}: {
     const hiFraction = (hi - min) / span
     // When both thumbs overlap, keep the one that can still move on top
     const loOnTop = lo > min + span / 2
-    return <div>
-        <div className="small text-body-secondary">{format(lo, false)} – {format(hi, true)}</div>
+
+
+    return <div className={className}>
+        <div className="d-flex justify-content-between align-items-center mb-1">
+            <div className="fw-semibold">{label}</div>
+            <div className="small text-body-secondary">{format(lo, false)} – {format(hi, true)}</div>
+            <button type="button" className="btn btn-sm btn-outline-secondary py-0" disabled={!active}
+                    onClick={onReset} title={`Reset ${label.toLowerCase()} filter`}>
+                <i className="bi bi-x-circle"></i><NBSpace/>Reset
+            </button>
+        </div>
         <div className="dual-range">
             <div className="dual-range-track"></div>
             <div className="dual-range-fill" style={{
@@ -111,12 +86,44 @@ function RangeFilter({min, max, step, lo, hi, format, onChange}: {
 }
 
 
+function MultipleChoiceFilter({label, active, onReset, className, idPrefix, options, selected, onChange}: {
+    label: string
+    active: boolean
+    onReset: () => void
+    className?: string
+    idPrefix: string
+    options: Tag[]
+    selected: string[]
+    onChange: (selected: string[]) => void
+}) {
+    return <div className={className}>
+        <div className="d-flex justify-content-between align-items-center mb-1">
+            <span className="fw-semibold">{label}</span>
+            <button type="button" className="btn btn-sm btn-outline-secondary py-0" disabled={!active}
+                    onClick={onReset} title={`Reset ${label.toLowerCase()} filter`}>
+                <i className="bi bi-x-circle"></i><NBSpace/>Reset
+            </button>
+        </div>
+        <div className="d-flex flex-wrap gap-1">
+            {options.map((o, i) => {
+                const id = `${idPrefix}-${i}`
+                const checked = selected.includes(o.value)
+                return <React.Fragment key={o.value}>
+                    <input type="checkbox" className="btn-check" id={id} autoComplete="off" checked={checked}
+                           onChange={() => onChange(checked ? selected.filter(v => v !== o.value) : [...selected, o.value])}/>
+                    <label className="btn btn-sm btn-outline-primary" htmlFor={id}>{o.label}</label>
+                </React.Fragment>
+            })}
+        </div>
+    </div>
+}
+
+
 function _Guidebook({crags, title, year}: {
     title: string | undefined,
     year: string | undefined
     crags: RootCragAPI[],
 }) {
-    const [nameFilter, setNameFilter] = usePersistentState<string>('crag-index-filter-name', '')
     const [expositionFilter, setExpositionFilter] = usePersistentState<string[]>('crag-index-filter-expositions', [])
     const [altitudeFilter, setAltitudeFilter] = usePersistentState<OpenRange>('crag-index-filter-altitude', DEFAULT_OPEN_RANGE)
     const [approachFilter, setApproachFilter] = usePersistentState<OpenRange>('crag-index-filter-approach', DEFAULT_OPEN_RANGE)
@@ -133,16 +140,14 @@ function _Guidebook({crags, title, year}: {
     }, [crags])
     const tagOptions = TAGS
 
-    const nameActive = nameFilter.trim() !== ''
     const expositionActive = expositionFilter.length > 0
     const altitudeActive = altitudeFilter[0] > 0 || altitudeFilter[1] != null
     const approachActive = approachFilter[0] > 0 || approachFilter[1] != null
     const gradeActive = gradeFilter[0] > 0 || gradeFilter[1] < MAX_GRADE
     const tagActive = tagFilter.length > 0
-    const anyActive = nameActive || expositionActive || altitudeActive || approachActive || gradeActive || tagActive
+    const anyFiltersActive = expositionActive || altitudeActive || approachActive || gradeActive || tagActive
 
     const resetAllFilters = () => {
-        setNameFilter('')
         setExpositionFilter([])
         setAltitudeFilter(DEFAULT_OPEN_RANGE)
         setApproachFilter(DEFAULT_OPEN_RANGE)
@@ -151,7 +156,6 @@ function _Guidebook({crags, title, year}: {
     }
 
     const cragMatchesFilters = (c: RootCragAPI) => {
-        if (nameActive && !normalizeText(c.name).includes(normalizeText(nameFilter))) return false
         if (expositionActive && !c.expositions.some(e => expositionFilter.includes(e))) return false
         if (altitudeActive && !matchesOpenRange(c.altitude, altitudeFilter)) return false
         if (approachActive && !matchesOpenRange(c.approach_time, approachFilter)) return false
@@ -175,54 +179,66 @@ function _Guidebook({crags, title, year}: {
             {title == null ? <h1>All crags</h1> : <h1>{title} ({year}) <NavLink className="link-print" to="./print"><i
                 className="bi bi-printer"></i></NavLink></h1>}
 
-            <div className="card card-body mb-3">
-                <div className="d-flex justify-content-between align-items-center mb-3">
-                    <h2 className="h5 mb-0">Filters</h2>
-                    <div className="d-flex align-items-center gap-3">
-                        <span
-                            className="small text-body-secondary">Showing {filteredCrags.length} of {crags.length} crags</span>
-                        <button type="button" className="btn btn-sm btn-secondary" disabled={!anyActive}
-                                onClick={resetAllFilters}>
-                            <i className="bi bi-arrow-counterclockwise"></i><NBSpace/>Reset all
+            <div className="accordion mb-2">
+                <div className="accordion-item">
+                    <h2 className="accordion-header">
+                        <button className="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#collapseFilters" aria-expanded="false" aria-controls="collapseFilters">
+                            Filters {anyFiltersActive && "(active)"}
                         </button>
+                    </h2>
+                    <div id="collapseFilters" className="accordion-collapse collapse">
+                        <div className="accordion-body">
+                            <div className="d-flex justify-content-between align-items-center mb-3">
+                                <div className="d-flex align-items-center gap-3">
+                                    <span
+                                        className="small text-body-secondary">Showing {filteredCrags.length} of {crags.length} crags</span>
+                                    <button type="button" className="btn btn-sm btn-secondary" disabled={!anyFiltersActive}
+                                            onClick={resetAllFilters}>
+                                        <i className="bi bi-arrow-counterclockwise"></i><NBSpace/>Reset all
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="row g-3">
+                                <RangeFilter
+                                    className="col-12 col-md-4"
+                                    label="Altitude"
+                                    active={altitudeActive}
+                                    min={0} max={altitudeMax} step={ALTITUDE_STEP} lo={altitudeFilter[0]}
+                                    hi={altitudeFilter[1]}
+                                    format={(v, upper) => upper && v >= altitudeMax ? "∞" : `${v}m`}
+                                    onReset={() => setAltitudeFilter(DEFAULT_OPEN_RANGE)}
+                                    onChange={(lo, hi) => setAltitudeFilter([lo, hi >= altitudeMax ? null : hi])}
+                                />
+                                <RangeFilter
+                                    className="col-12 col-md-4" label="Approach time" active={approachActive}
+                                    onReset={() => setApproachFilter(DEFAULT_OPEN_RANGE)}
+                                    min={0} max={approachMax} step={APPROACH_STEP} lo={approachFilter[0]}
+                                    hi={approachFilter[1]}
+                                    format={(v, upper) => upper && v >= approachMax ? "∞" : `${v} min`}
+                                    onChange={(lo, hi) => setApproachFilter([lo, hi >= approachMax ? null : hi])}
+                                />
+                                <RangeFilter
+                                    className="col-12 col-md-4" label="Grades" active={gradeActive}
+                                    onReset={() => setGradeFilter(DEFAULT_GRADE_RANGE)}
+                                    min={0} max={MAX_GRADE} step={1} lo={gradeFilter[0]} hi={gradeFilter[1]}
+                                    format={v => GRADES[v]}
+                                    onChange={(lo, hi) => setGradeFilter([lo, hi])}
+                                />
+                                <MultipleChoiceFilter
+                                    className="col-12 col-md-6 col-lg-8" label="Expositions" active={expositionActive}
+                                    onReset={() => setExpositionFilter([])}
+                                    idPrefix="crag-filter-exposition" options={expositionOptions}
+                                    selected={expositionFilter} onChange={setExpositionFilter}
+                                />
+                                <MultipleChoiceFilter
+                                    className="col-12" label="Tags" active={tagActive} onReset={() => setTagFilter([])}
+                                    idPrefix="crag-filter-tag" options={tagOptions} selected={tagFilter}
+                                    onChange={setTagFilter}
+                                />
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <div className="row g-3">
-                    <FilterField className="col-12 col-md-6 col-lg-4" label="Name" active={nameActive}
-                                 onReset={() => setNameFilter('')}>
-                        <input type="search" className="form-control form-control-sm" placeholder="Filter by name"
-                               aria-label="Filter by name" value={nameFilter}
-                               onChange={e => setNameFilter(e.target.value)}/>
-                    </FilterField>
-                    <FilterField className="col-12 col-md-6 col-lg-8" label="Expositions" active={expositionActive}
-                                 onReset={() => setExpositionFilter([])}>
-                        <MultipleChoiceFilter idPrefix="crag-filter-exposition" options={expositionOptions}
-                                              selected={expositionFilter} onChange={setExpositionFilter}/>
-                    </FilterField>
-                    <FilterField className="col-12 col-md-4" label="Altitude" active={altitudeActive}
-                                 onReset={() => setAltitudeFilter(DEFAULT_OPEN_RANGE)}>
-                        <RangeFilter min={0} max={altitudeMax} step={ALTITUDE_STEP} lo={altitudeFilter[0]}
-                                     hi={altitudeFilter[1]}
-                                     format={(v, upper) => upper && v >= altitudeMax ? "∞" : `${v}m`}
-                                     onChange={(lo, hi) => setAltitudeFilter([lo, hi >= altitudeMax ? null : hi])}/>
-                    </FilterField>
-                    <FilterField className="col-12 col-md-4" label="Approach time" active={approachActive}
-                                 onReset={() => setApproachFilter(DEFAULT_OPEN_RANGE)}>
-                        <RangeFilter min={0} max={approachMax} step={APPROACH_STEP} lo={approachFilter[0]}
-                                     hi={approachFilter[1]}
-                                     format={(v, upper) => upper && v >= approachMax ? "∞" : `${v} min`}
-                                     onChange={(lo, hi) => setApproachFilter([lo, hi >= approachMax ? null : hi])}/>
-                    </FilterField>
-                    <FilterField className="col-12 col-md-4" label="Grades" active={gradeActive}
-                                 onReset={() => setGradeFilter(DEFAULT_GRADE_RANGE)}>
-                        <RangeFilter min={0} max={MAX_GRADE} step={1} lo={gradeFilter[0]} hi={gradeFilter[1]}
-                                     format={v => GRADES[v]}
-                                     onChange={(lo, hi) => setGradeFilter([lo, hi])}/>
-                    </FilterField>
-                    <FilterField className="col-12" label="Tags" active={tagActive} onReset={() => setTagFilter([])}>
-                        <MultipleChoiceFilter idPrefix="crag-filter-tag" options={tagOptions} selected={tagFilter}
-                                              onChange={setTagFilter}/>
-                    </FilterField>
                 </div>
             </div>
 
