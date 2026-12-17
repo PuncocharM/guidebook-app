@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "router-build": "react-router build && copy run_scripts build\\client",
+    "router-build": "react-router build",
     "router-dev": "react-router dev"
   },
   "dependencies": {

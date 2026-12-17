@@ -23,7 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 /guidebook-app.iml
-/public/database/
-/build/
-/.react-router/
-/token.txt
+/database/
+/src/frontend/build/
+/src/frontend/.react-router/
+/mining/token.txt
