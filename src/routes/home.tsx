@@ -26,10 +26,12 @@ export default function Home() {
     }
 
     return <div className="container">
-        <h1>Guidebooks</h1>
         <div className="container guidebooks">
             <div className="row mb-2">
                 <CragSearch />
+            </div>
+            <div className="row mb-2">
+                <NavLink to="/all-guidebooks/">Browse crags from all guidebooks</NavLink>
             </div>
             <div className="row">
                 {purchasedGuides.map(g => <div className="col col-sm-3 col-lg-2 text-center">
@@ -46,9 +48,7 @@ export default function Home() {
                     </div>
                 </div>)}
             </div>
-            <div className="row">
-                <NavLink to="/all-guidebooks/">Browse crags from all guidebooks</NavLink>
-            </div>
+
         </div>
     </div>
 }

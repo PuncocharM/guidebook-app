@@ -187,7 +187,7 @@ function _Guidebook({crags, title, year}: {
                     <h2 className="accordion-header">
                         <button className="accordion-button collapsed" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#collapseFilters" aria-expanded="false" aria-controls="collapseFilters">
-                            Filters {anyFiltersActive && "(active)"}
+                            Filter crags {anyFiltersActive && "(active)"}
                         </button>
                     </h2>
                     <div id="collapseFilters" className="accordion-collapse collapse">
@@ -261,8 +261,8 @@ export default function Guidebook({title, year}: { title: string | undefined, ye
 
 
     useEffect(() => {
-        fetchCrags(setCrags, setError, title, year)
-    }, [])
+        fetchCrags(setCrags, setError, title, year).finally()
+    }, [title, year]);
 
 
     if (error != null) {

@@ -78,12 +78,14 @@ export default function CragSearch({crags}: {
         return <>
             {inputForm}
             <div className="list-group" style={{overflowY: "auto", maxHeight: "15em"}}>
-                {searchResults.map(c => {
-                    const cragId = url_to_id(c.url);
-                    const url = `/crag/${cragId}`
-                    return <NavLink to={url} type="button" className="list-group-item list-group-item-action" key={cragId}>{c.name}</NavLink>
+                {searchResults.length == 0 ? <div  className="list-group-item">No results.</div>:
+                    searchResults.map(c => {
+                        const cragId = url_to_id(c.url);
+                        const url = `/crag/${cragId}`
+                        return <NavLink to={url} type="button" className="list-group-item list-group-item-action" key={cragId}>{c.name}</NavLink>
 
-                })}
+                    })
+                }
             </div>
         </>
     }
