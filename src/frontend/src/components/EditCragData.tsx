@@ -92,7 +92,14 @@ export default function EditCragData<T>({cragId, apiPath, fetchF}: {
                     {saved && (
                         <div className="alert alert-success">Saved!</div>
                     )}
-                    <JsonEditor data={data} setData={setData} maxWidth={1000} allowDrag={true}/>
+                    <JsonEditor
+                        data={data}
+                        setData={setData}
+                        maxWidth={1000}
+                        allowDrag={true}
+                        collapse={1}
+                        insertAtTop={"object"}
+                    />
                 </section>
             </div>
         )
