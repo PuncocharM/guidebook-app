@@ -69,7 +69,9 @@ export function Crag({cragId, printMode=false}: { cragId: string, printMode?: bo
         return <div className="container">
             {!printMode &&
             <section>
-                <NavLink to={`/guidebook/${cragData.guide.title}/${cragData.guide.year}`}><i className="bi bi-chevron-left"></i> Back to {cragData.guide.title} ({cragData.guide.year})</NavLink>
+                <NavLink to={`/guidebook/${cragData.guide.title}/${cragData.guide.year}`}>
+                    <i className="bi bi-chevron-left"></i> Back to {cragData.guide.title} ({cragData.guide.year})
+                </NavLink>
             </section>
             }
             <section>
@@ -85,23 +87,31 @@ export function Crag({cragId, printMode=false}: { cragId: string, printMode?: bo
                     <div className="mt-1 bg-dark-subtle p-2 d-inline-block rounded-2">
                         <Histogram histogram={cragData.histogram} />
                     </div>
-                    <div className="row">
-                        <div className="col">
-                            <div className="d-inline-block"><A8SearchCrag cragName={cragData.name8a || cragData.name} /></div>
-                            <NBSpace />
-                            <Link to={`/edit/crag/${cragId}`} type="button" className="btn btn-sm btn-outline-primary">Edit crag</Link>
-                            <NBSpace />
-                            <Link to={`/edit/root_crag/${cragId}`} type="button" className="btn btn-sm btn-outline-primary">Edit crag in index</Link>
-                        </div>
+                </div>
+                <div className="row mb-3">
+                    <div className="col">
+                        <div className="d-inline-block" style={{verticalAlign: "bottom"}}><A8SearchCrag cragName={cragData.name8a || cragData.name} /></div>
+                        <NBSpace />
+                        <Link to={`/edit/crag/${cragId}`} type="button" className="btn btn-sm btn-outline-primary">Edit crag</Link>
+                        <NBSpace />
+                        <Link to={`/edit/root_crag/${cragId}`} type="button" className="btn btn-sm btn-outline-primary">Edit crag in index</Link>
+                        <NBSpace />
+                        <Link to={`/edit/crag/${cragId}/approach`} type="button" className="btn btn-outline-primary btn-sm">Edit approach</Link>
+                        <NBSpace />
+                        <Link to={`/edit/crag/${cragId}/sectors`} type="button" className="btn btn-outline-primary btn-sm">Edit Sectors</Link>
                     </div>
                 </div>
-                <div>
-                    {cragImages && <ImageGallery
-                        items={cragImages}
-                        showThumbnails={false}
-                        showPlayButton={false}
-                    />}
-                </div>
+
+                {cragImages && (
+                    <Panel>
+                        <ImageGallery
+                            items={cragImages}
+                            showThumbnails={false}
+                            showPlayButton={false}
+                        />
+                    </Panel>
+                )}
+
                 <p className="description"><strong>Description: </strong>{cragData.description}</p>
                 {approachData.parking_latitude && approachData.parking_longitude &&
                     <p className="parking">
@@ -120,17 +130,24 @@ export function Crag({cragId, printMode=false}: { cragId: string, printMode?: bo
                             src="https://www.google.com/images/branding/product/ico/web_maps_icon_32dp.ico" alt="Google maps" /></a>
                     </p>
                 }
+
                 <p className="approach">
                     <strong>Approach: </strong>
                     {approachData.description} ({approachData.time} min)
-                    <Link to={`/edit/crag/${cragId}/approach`} type="button" className="btn btn-outline-primary btn-sm">Edit approach</Link>
                 </p>
-                {approachData.image &&
-                <div className="approach-image">
-                    <img src={`${config.ROOT_PATH}images_optimized_approaches/${approachData.image.split('/').slice(-1)[0]}.jpg`} alt="Approach image" />
-                </div>}
-                <Link to={`/edit/crag/${cragId}/sectors`} type="button" className="btn btn-outline-primary btn-sm">Edit Sectors</Link>
-                {sectorsData.sectors.map(sector => <Sector cragId={cragId} sectorId={sector.url.split('/').slice(-2)[0]} cragName={cragData.name8a || cragData.name} />)}
+
+                {approachData.image && (
+                    <div className="approach-image">
+                        <img src={`${config.ROOT_PATH}images_optimized_approaches/${approachData.image.split('/').slice(-1)[0]}.jpg`} alt="Approach image" />
+                    </div>
+                )}
+
+                {sectorsData.sectors.map(sector =>
+                    <Sector
+                        cragId={cragId}
+                        sectorId={sector.url.split('/').slice(-2)[0]}
+                        cragName={cragData.name8a || cragData.name}
+                    />)}
             </section>
         </div>
     }

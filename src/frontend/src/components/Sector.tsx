@@ -28,8 +28,7 @@ export function Sector({cragId, sectorId, cragName}: { cragId: string, sectorId:
     } else {
         return (
             <div>
-                <h4>{sectorData.name}</h4>
-                <Link to={`/edit/crag/${cragId}/sector_instance/${sectorId}`} type="button" className="btn btn-outline-primary btn-sm">Edit Sector</Link>
+                <h4>{sectorData.name} <Link to={`/edit/crag/${cragId}/sector_instance/${sectorId}`} type="button" className="btn btn-outline-primary btn-sm float-end">Edit Sector</Link></h4>
                 <div className="sector-images">
                     {sectorData.images.map((image: ImageAPI) => {
                         const image_file = image.url.split('/').slice(-1)[0];

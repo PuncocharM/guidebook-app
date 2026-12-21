@@ -1,11 +1,13 @@
-import type {ReactNode} from "react";
+import React, {type ReactNode} from "react";
 import {useNavigate} from "react-router";
 
 export function Panel({children, header, className, ...other_props}: { children?: React.ReactNode, header?: React.ReactNode, className?: string; [other_props: string]: any }) {
-    return <div className={"card" + (className != null ? " "+className : "")} {...other_props}>
-        {header != null && <div className="card-header">{header}</div>}
-        <div className='card-body'>{children}</div>
-    </div>
+    return (
+        <div className={"card" + (className != null ? " "+className : "")} {...other_props}>
+            {header != null && <div className="card-header">{header}</div>}
+            <div className='card-body'>{children}</div>
+        </div>
+    )
 }
 
 export function LoadingSpinner() {
