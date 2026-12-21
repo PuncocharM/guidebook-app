@@ -33,3 +33,9 @@ export function normalizeText(s: string): string {
 export function ceilToStep(value: number, step: number): number {
     return Math.max(step, Math.ceil(value / step) * step)
 }
+
+export function getCookie(key: string) {
+    const b = document.cookie.match("(^|;)\\s*" + key + "\\s*=\\s*([^;]+)");
+    return b ? b.pop() : "";
+}
+

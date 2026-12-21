@@ -12,7 +12,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(lifespan=lifespan, title="Finger force sensor server")
+app = FastAPI(lifespan=lifespan, title="Guidebook app backend server")
 app.frontend('/database/', directory=Config.DATABASE_PATH)
 app.add_middleware(
     CORSMiddleware,

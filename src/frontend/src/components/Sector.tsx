@@ -1,9 +1,10 @@
-import {useEffect, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import {LoadingSpinner} from "./utilComponents.tsx";
 import {config} from "../config.ts";
 import {fetchSectorInstance, type ImageAPI, type SectorInstance} from "../api/vs.ts";
 import {A8SearchRoute} from "./a8Search.tsx";
 import {Link} from "react-router";
+import {getCookie} from "../utils.ts";
 
 
 export function Sector({cragId, sectorId, cragName}: { cragId: string, sectorId: string, cragName: string }) {
@@ -21,6 +22,11 @@ export function Sector({cragId, sectorId, cragName}: { cragId: string, sectorId:
             })
     }, [])
 
+    const isAuthorized = useMemo(() => {
+        const cookie = getCookie("ApiKey");
+        return !!cookie && cookie !== "";
+    }, [])
+
     if (error != null) {
         return <div className="alert alert-danger"><strong>Error loading sector: </strong>{error.name} / {error.message}</div>
     } else if (sectorData == null) {
@@ -28,11 +34,11 @@ export function Sector({cragId, sectorId, cragName}: { cragId: string, sectorId:
     } else {
         return (
             <div>
-                <h4>{sectorData.name} <Link to={`/edit/crag/${cragId}/sector_instance/${sectorId}`} type="button" className="btn btn-outline-primary btn-sm float-end">Edit Sector</Link></h4>
+                <h4>{sectorData.name} {isAuthorized && <Link to={`/edit/crag/${cragId}/sector_instance/${sectorId}`} type="button" className="btn btn-outline-primary btn-sm float-end">Edit Sector</Link>}</h4>
                 <div className="sector-images">
                     {sectorData.images.map((image: ImageAPI) => {
                         const image_file = image.url.split('/').slice(-1)[0];
-                        return <div><img src={`${config.ROOT_PATH}images_optimized_topos/${image_file}.jpg`} alt="Topo image" /></div>
+                        return <div><img src={`${config.databaseEndpoint}images_optimized_topos/${image_file}.jpg`} alt="Topo image" /></div>
                     })}
                 </div>
                 <div className="table-responsive">

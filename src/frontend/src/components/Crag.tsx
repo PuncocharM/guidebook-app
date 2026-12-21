@@ -1,4 +1,4 @@
-import {useEffect, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import {config} from "../config.ts";
 import {BackHomeButton, Badge, LoadingSpinner, NBSpace, Panel} from "./utilComponents.tsx";
 import {Sector} from "./Sector.tsx";
@@ -16,6 +16,7 @@ import {Histogram} from "./CragIndex.tsx";
 import ImageGallery, {type GalleryItem} from "react-image-gallery";
 import "react-image-gallery/styles/image-gallery.css";
 import {A8SearchCrag} from "./a8Search.tsx";
+import {getCookie} from "../utils.ts";
 
 
 export function Crag({cragId, printMode=false}: { cragId: string, printMode?: boolean }) {
@@ -25,6 +26,11 @@ export function Crag({cragId, printMode=false}: { cragId: string, printMode?: bo
     const [error, setError] = useState<Error | null>(null);
 
     const loaded = cragData != null && approachData != null && sectorsData != null;
+
+    const isAuthorized = useMemo(() => {
+        const cookie = getCookie("ApiKey");
+        return !!cookie && cookie !== "";
+    }, [])
 
     useEffect(() => {
         Promise.all([
@@ -91,14 +97,16 @@ export function Crag({cragId, printMode=false}: { cragId: string, printMode?: bo
                 <div className="row mb-3">
                     <div className="col">
                         <div className="d-inline-block" style={{verticalAlign: "bottom"}}><A8SearchCrag cragName={cragData.name8a || cragData.name} /></div>
-                        <NBSpace />
-                        <Link to={`/edit/crag/${cragId}`} type="button" className="btn btn-sm btn-outline-primary">Edit crag</Link>
-                        <NBSpace />
-                        <Link to={`/edit/root_crag/${cragId}`} type="button" className="btn btn-sm btn-outline-primary">Edit crag in index</Link>
-                        <NBSpace />
-                        <Link to={`/edit/crag/${cragId}/approach`} type="button" className="btn btn-outline-primary btn-sm">Edit approach</Link>
-                        <NBSpace />
-                        <Link to={`/edit/crag/${cragId}/sectors`} type="button" className="btn btn-outline-primary btn-sm">Edit Sectors</Link>
+                        {isAuthorized && (<>
+                            <NBSpace />
+                            <Link to={`/edit/crag/${cragId}`} type="button" className="btn btn-sm btn-outline-primary">Edit crag</Link>
+                            <NBSpace />
+                            <Link to={`/edit/root_crag/${cragId}`} type="button" className="btn btn-sm btn-outline-primary">Edit crag in index</Link>
+                            <NBSpace />
+                            <Link to={`/edit/crag/${cragId}/approach`} type="button" className="btn btn-outline-primary btn-sm">Edit approach</Link>
+                            <NBSpace />
+                            <Link to={`/edit/crag/${cragId}/sectors`} type="button" className="btn btn-outline-primary btn-sm">Edit Sectors</Link>
+                        </>)}
                     </div>
                 </div>
 
@@ -138,7 +146,7 @@ export function Crag({cragId, printMode=false}: { cragId: string, printMode?: bo
 
                 {approachData.image && (
                     <div className="approach-image">
-                        <img src={`${config.ROOT_PATH}images_optimized_approaches/${approachData.image.split('/').slice(-1)[0]}.jpg`} alt="Approach image" />
+                        <img src={`${config.databaseEndpoint}images_optimized_approaches/${approachData.image.split('/').slice(-1)[0]}.jpg`} alt="Approach image" />
                     </div>
                 )}
 

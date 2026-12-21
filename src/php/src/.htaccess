@@ -1,0 +1,10 @@
+RewriteEngine on
+RewriteRule ^guidebook/ index.php [L]
+RewriteRule ^crag/ index.php [L]
+RewriteRule ^all-guidebooks/$ index.php [L]
+RewriteRule ^edit/ index.php [L]
+RewriteRule ^api/ api.php [L,QSA]
+RewriteRule ^api_key.txt$ [R=404]
+RewriteRule ^user_key.txt$ [R=404]
+RewriteRule ^log.txt$ [R=404]
+RewriteRule ^credentials.ini$ [R=404]

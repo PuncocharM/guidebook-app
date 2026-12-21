@@ -1,6 +1,6 @@
 import axios from "axios";
 import {config} from "../config.ts";
-import {urlToId} from "../utils.ts";
+import {getCookie, urlToId} from "../utils.ts";
 
 export interface PurchasedGuideAPI {
     title: string;
@@ -105,7 +105,7 @@ export interface SectorInstance {
 }
 
 export function fetchRootCrags() {
-    return axios.get<RootCragAPI[]>(config.ROOT_PATH + 'root_data_bought.json')
+    return axios.get<RootCragAPI[]>(config.databaseEndpoint + 'root_data_bought.json')
 }
 
 export async function fetchRootCragsFilter(setCrags: (x: RootCragAPI[]) => void, setError: (x: any) => void, title?: string, year?: string) {
@@ -122,19 +122,29 @@ export async function fetchRootCragsFilter(setCrags: (x: RootCragAPI[]) => void,
         })
 }
 
+export const api = axios.create({
+    baseURL: config.databaseEndpoint,
+})
+
+export const apiAdmin = axios.create({
+    baseURL: config.apiEndpoint,
+    headers: {"X-API-Key": getCookie("ApiKey")}
+})
+
+
 export async function fetchCrag(cragId: string) {
-    return axios.get<CragAPI>(`${config.ROOT_PATH}crags/${cragId}.json`)
+    return api.get<CragAPI>(`/crags/${cragId}.json`)
 }
 
 export async function fetchApproach(cragId: string) {
-    return axios.get<ApproachAPI>(`${config.ROOT_PATH}approaches/${cragId}.json`)
+    return api.get<ApproachAPI>(`/approaches/${cragId}.json`)
 }
 
 export async function fetchSectors(cragId: string) {
-    return axios.get<Sectors>(`${config.ROOT_PATH}sectors/${cragId}.json`)
+    return api.get<Sectors>(`/sectors/${cragId}.json`)
 }
 
 
 export async function fetchSectorInstance(cragId: string, sectorId: string) {
-    return axios.get<SectorInstance>(`${config.ROOT_PATH}sector_instance/${cragId}_${sectorId}.json`)
+    return api.get<SectorInstance>(`/sector_instance/${cragId}_${sectorId}.json`)
 }

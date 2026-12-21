@@ -3,8 +3,8 @@ import React, {useEffect, useState} from "react";
 import {JsonEditor} from "json-edit-react";
 import {ErrorDiv, LoadingSpinner, Panel} from "./utilComponents.tsx";
 import "../styles/edit.scss"
-import axios, {type AxiosResponse} from "axios";
-import {config} from "../config.ts";
+import {type AxiosResponse} from "axios";
+import {apiAdmin} from "../api/vs.ts";
 
 
 export default function EditCragData<T>({cragId, apiPath, fetchF}: {
@@ -40,7 +40,7 @@ export default function EditCragData<T>({cragId, apiPath, fetchF}: {
         e.stopPropagation()
         setSaving(true);
         setSavingError(null);
-        axios.patch<{}>(`${config.apiEndpoint}/crag/${cragId}${apiPath}`, data)
+        apiAdmin.post<{}>(`/crag/${cragId}${apiPath}`, data)
             .then(_ => {
                 setSaving(false)
                 setSaved(true)
