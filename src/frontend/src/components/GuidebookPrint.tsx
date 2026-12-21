@@ -1,8 +1,6 @@
 import {useEffect, useState} from "react";
-import type {RootCragAPI} from "../api/vs.ts";
-import axios from "axios";
-import {config} from "../config.ts";
-import {url_to_id} from "../utils.ts";
+import {fetchRootCragsFilter, type RootCragAPI} from "../api/vs.ts";
+import {urlToId} from "../utils.ts";
 import {Crag} from "./Crag.tsx";
 import {BackHomeButton} from "./utilComponents.tsx";
 
@@ -12,18 +10,16 @@ export function GuidebookPrint({title, year}: {title: string, year: string}) {
 
 
     useEffect(() => {
-        axios.get<RootCragAPI[]>(config.ROOT_PATH + 'root_data.json')
-            .then(r => {
-                setRootCrags(r.data
+        fetchRootCragsFilter((r => {
+            setRootCrags(r
                     .filter(r => r.bought)
                     .filter(r =>  r.guide.title == title && r.guide.year == year)
-                    .sort((a,b) => Number(url_to_id(a.url)) - Number(url_to_id(b.url)))
+                    .sort((a,b) => Number(urlToId(a.url)) - Number(urlToId(b.url)))
                 )
-            })
-            .catch(e => {
+        }), (e) => {
                 console.error(e)
                 setError(e)
-            })
+            }, title, year).finally()
     }, [])
 
     if (error != null) {
@@ -41,7 +37,7 @@ export function GuidebookPrint({title, year}: {title: string, year: string}) {
             {/*</div>*/}
         </section>
         <section>
-            {rootCrags.map(crag => <Crag crag_id={url_to_id(crag.url)} print_mode={true} />)}
+            {rootCrags.map(crag => <Crag cragId={urlToId(crag.url)} printMode={true} />)}
         </section>
     </div>
 }

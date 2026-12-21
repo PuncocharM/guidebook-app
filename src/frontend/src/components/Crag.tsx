@@ -2,21 +2,23 @@ import {useEffect, useState} from "react";
 import {config} from "../config.ts";
 import {BackHomeButton, Badge, LoadingSpinner, NBSpace, Panel} from "./utilComponents.tsx";
 import {Sector} from "./Sector.tsx";
-import type {ApproachAPI, CragAPI, SectorAPI} from "../api/vs.ts";
-import {NavLink} from "react-router";
+import {
+    type ApproachAPI,
+    type CragAPI,
+    fetchApproach,
+    fetchCrag,
+    fetchSectors,
+    type Sectors
+} from "../api/vs.ts";
+import {Link, NavLink} from "react-router";
 import "../styles/crag.scss"
-import axios from "axios";
 import {Histogram} from "./CragIndex.tsx";
 import ImageGallery, {type GalleryItem} from "react-image-gallery";
 import "react-image-gallery/styles/image-gallery.css";
 import {A8SearchCrag} from "./a8Search.tsx";
 
 
-interface Sectors {
-    sectors: SectorAPI[]
-}
-
-export function Crag({crag_id, print_mode=false}: { crag_id: string, print_mode?: boolean }) {
+export function Crag({cragId, printMode=false}: { cragId: string, printMode?: boolean }) {
     const [cragData, setCragData] = useState<CragAPI | null>(null);
     const [approachData, setApproachData] = useState<ApproachAPI | null>(null);
     const [sectorsData, setSectorsData] = useState<Sectors | null>(null);
@@ -25,39 +27,28 @@ export function Crag({crag_id, print_mode=false}: { crag_id: string, print_mode?
     const loaded = cragData != null && approachData != null && sectorsData != null;
 
     useEffect(() => {
-        axios.get<CragAPI>(`${config.ROOT_PATH}crags/${crag_id}.json`)
-            .then(r => {
-                setCragData(r.data)
-            })
-            .catch(e => {
-                console.error(e);
-                setError(e)
-            })
-
-        axios.get<ApproachAPI>(`${config.ROOT_PATH}approaches/${crag_id}.json`)
-            .then(r => {
-                setApproachData(r.data)
-            })
-            .catch(e => {
-                console.error(e);
-                setError(e)
-            })
-
-        axios.get<Sectors>(`${config.ROOT_PATH}sectors/${crag_id}.json`)
-            .then(r => {
-                setSectorsData(r.data)
+        Promise.all([
+            fetchCrag(cragId),
+            fetchApproach(cragId),
+            fetchSectors(cragId)
+        ])
+            .then(([cragRes, approachRes, sectorsRes]) => {
+                setCragData(cragRes.data)
+                setApproachData(approachRes.data)
+                setSectorsData(sectorsRes.data)
             })
             .catch(e => {
                 console.error(e);
                 setError(e);
             })
-    }, []);
+    }, [cragId]);
 
     if (error != null) {
         return <div className="container">
-            <section><BackHomeButton /></section>
+            <section><BackHomeButton/></section>
             <section><Panel>
-                <div className="alert alert-danger"><strong>Error loading crag data:</strong> {error.name} / {error.message}</div>
+                <div className="alert alert-danger"><strong>Error loading crag
+                    data:</strong> {error.name} / {error.message}</div>
             </Panel></section>
         </div>
     } else  if (!loaded) {
@@ -76,13 +67,13 @@ export function Crag({crag_id, print_mode=false}: { crag_id: string, print_mode?
 
 
         return <div className="container">
-            {!print_mode &&
+            {!printMode &&
             <section>
                 <NavLink to={`/guidebook/${cragData.guide.title}/${cragData.guide.year}`}><i className="bi bi-chevron-left"></i> Back to {cragData.guide.title} ({cragData.guide.year})</NavLink>
             </section>
             }
             <section>
-                <a id={`crag-${crag_id}`}></a>
+                <a id={`crag-${cragId}`}></a>
                 <h3>{cragData.name}</h3>
                 <div className="crag-characteristics">
                     <div>
@@ -95,8 +86,12 @@ export function Crag({crag_id, print_mode=false}: { crag_id: string, print_mode?
                         <Histogram histogram={cragData.histogram} />
                     </div>
                     <div className="row">
-                        <div className="col-1">
-                        <A8SearchCrag cragName={cragData.name} />
+                        <div className="col">
+                            <div className="d-inline-block"><A8SearchCrag cragName={cragData.name8a || cragData.name} /></div>
+                            <NBSpace />
+                            <Link to={`/edit/crag/${cragId}`} type="button" className="btn btn-sm btn-outline-primary">Edit crag</Link>
+                            <NBSpace />
+                            <Link to={`/edit/root_crag/${cragId}`} type="button" className="btn btn-sm btn-outline-primary">Edit crag in index</Link>
                         </div>
                     </div>
                 </div>
@@ -128,12 +123,14 @@ export function Crag({crag_id, print_mode=false}: { crag_id: string, print_mode?
                 <p className="approach">
                     <strong>Approach: </strong>
                     {approachData.description} ({approachData.time} min)
+                    <Link to={`/edit/crag/${cragId}/approach`} type="button" className="btn btn-outline-primary btn-sm">Edit approach</Link>
                 </p>
                 {approachData.image &&
                 <div className="approach-image">
                     <img src={`${config.ROOT_PATH}images_optimized_approaches/${approachData.image.split('/').slice(-1)[0]}.jpg`} alt="Approach image" />
                 </div>}
-                {sectorsData.sectors.map(sector => <Sector cragId={crag_id} sectorId={sector.url.split('/').slice(-2)[0]} cragName={cragData.name} />)}
+                <Link to={`/edit/crag/${cragId}/sectors`} type="button" className="btn btn-outline-primary btn-sm">Edit Sectors</Link>
+                {sectorsData.sectors.map(sector => <Sector cragId={cragId} sectorId={sector.url.split('/').slice(-2)[0]} cragName={cragData.name8a || cragData.name} />)}
             </section>
         </div>
     }

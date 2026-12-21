@@ -1,6 +1,6 @@
 import {Badge, NBSpace} from "./utilComponents.tsx";
 import type {HistogramBarAPI, RootCragAPI} from "../api/vs.ts";
-import {url_to_id, usePersistentState} from "../utils.ts";
+import {urlToId, usePersistentState} from "../utils.ts";
 import * as React from "react";
 import {NavLink} from "react-router";
 import "../styles/cragIndex.scss"
@@ -46,8 +46,8 @@ export function Histogram({histogram}: { histogram: HistogramBarAPI[] }) {
 }
 
 const columns: Column[] = [
-    {render: () => "", label: "#", sortFunction: (a,b) => Number(url_to_id(a.url)) - Number(url_to_id(b.url))},
-    {render: c => <NavLink to={`/crag/${url_to_id(c.url)}`}>{c.name}</NavLink>, label: "Name", sortFunction: (a,b) => a.name.localeCompare(b.name)},
+    {render: () => "", label: "#", sortFunction: (a,b) => Number(urlToId(a.url)) - Number(urlToId(b.url))},
+    {render: c => <NavLink to={`/crag/${urlToId(c.url)}`}>{c.name}</NavLink>, label: "Name", sortFunction: (a, b) => a.name.localeCompare(b.name)},
     {render: c => c.expositions.join(", "), label: "Expositions"},
     {render: c => c.altitude + "m", label: "Altitude", sortFunction: (a,b) => a.altitude - b.altitude},
     {render: c => c.approach_time + " min", label: "Approach Time", sortFunction: (a,b) => a.approach_time - b.approach_time},
@@ -56,7 +56,7 @@ const columns: Column[] = [
 ]
 
 function CragIndexItem({crag}: { crag: RootCragAPI }) {
-    const crag_id = url_to_id(crag.url);
+    const crag_id = urlToId(crag.url);
 
     if (crag.expositions.length == 1 && crag.expositions[0] != crag.exposition) {
         console.error(`Expositions dont match for crag ${crag_id}`)

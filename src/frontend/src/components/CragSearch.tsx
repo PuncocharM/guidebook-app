@@ -1,8 +1,8 @@
 import React, {useEffect, useMemo, useState} from "react";
-import {fetchCrags, type RootCragAPI} from "../api/vs.ts";
-import {Error, LoadingSpinner} from "./utilComponents.tsx";
+import {fetchRootCragsFilter, type RootCragAPI} from "../api/vs.ts";
+import {ErrorDiv, LoadingSpinner} from "./utilComponents.tsx";
 import {NavLink} from "react-router";
-import {url_to_id} from "../utils.ts";
+import {urlToId} from "../utils.ts";
 
 
 export default function CragSearch({crags}: {
@@ -23,7 +23,7 @@ export default function CragSearch({crags}: {
 
         if (crags == null) {
             setFetching(true);
-            fetchCrags(setCragsState, setError).then(() => setFetching(false));
+            fetchRootCragsFilter(setCragsState, setError).then(() => setFetching(false));
         } else {
             setCragsState(crags);
         }
@@ -63,7 +63,7 @@ export default function CragSearch({crags}: {
     if (error != null) {
         return <>
             {inputForm}
-            <Error><strong>Error searching results:</strong> {error.name} / {error.message}</Error>
+            <ErrorDiv><strong>Error searching results:</strong> {error.name} / {error.message}</ErrorDiv>
         </>
     }
 
@@ -80,7 +80,7 @@ export default function CragSearch({crags}: {
             <div className="list-group" style={{overflowY: "auto", maxHeight: "15em"}}>
                 {searchResults.length == 0 ? <div  className="list-group-item">No results.</div>:
                     searchResults.map(c => {
-                        const cragId = url_to_id(c.url);
+                        const cragId = urlToId(c.url);
                         const url = `/crag/${cragId}`
                         return <NavLink to={url} type="button" className="list-group-item list-group-item-action" key={cragId}>{c.name}</NavLink>
 

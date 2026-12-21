@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 
-export function url_to_id(url: string) {
+export function urlToId(url: string) {
     return url.split('/').slice(-2)[0];
 }
 

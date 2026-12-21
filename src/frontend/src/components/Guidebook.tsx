@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useState} from "react";
-import {fetchCrags, type RootCragAPI} from "../api/vs.ts";
+import {fetchRootCragsFilter, type RootCragAPI} from "../api/vs.ts";
 import {ceilToStep, usePersistentState} from "../utils.ts";
 import {NavLink} from "react-router";
 
@@ -261,7 +261,7 @@ export default function Guidebook({title, year}: { title: string | undefined, ye
 
 
     useEffect(() => {
-        fetchCrags(setCrags, setError, title, year).finally()
+        fetchRootCragsFilter(setCrags, setError, title, year).finally()
     }, [title, year]);
 
 

@@ -1,6 +1,6 @@
 import type {RootCragAPI} from "../api/vs.ts";
 import {MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents} from "react-leaflet";
-import {url_to_id, usePersistentState} from "../utils.ts";
+import {urlToId, usePersistentState} from "../utils.ts";
 import {NavLink} from "react-router";
 import {Histogram} from "./CragIndex.tsx";
 import L, {LatLng, LatLngBounds} from 'leaflet'
@@ -93,7 +93,7 @@ function CragMap({crags, guidebookId}: { crags: RootCragAPI[], guidebookId: stri
                     {/*<Tooltip direction="right" offset={[12, -20]} opacity={1} permanent>{c.name}</Tooltip>*/}
                     <Popup>
                         <div className="text-center">
-                            <div><NavLink to={`/crag/${url_to_id(c.url)}`}>{c.name}</NavLink></div>
+                            <div><NavLink to={`/crag/${urlToId(c.url)}`}>{c.name}</NavLink></div>
                             <div>{c.expositions.join(", ")} | {c.altitude}m | {c.approach_time} min</div>
                             <div><Histogram histogram={c.histogram}/></div>
                         </div>

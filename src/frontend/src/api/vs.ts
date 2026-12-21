@@ -1,6 +1,6 @@
 import axios from "axios";
 import {config} from "../config.ts";
-import {url_to_id} from "../utils.ts";
+import {urlToId} from "../utils.ts";
 
 export interface PurchasedGuideAPI {
     title: string;
@@ -51,6 +51,7 @@ export interface CoverCharacteristic {
 
 export interface CragAPI {
     name: string
+    name8a?: string
     cover_image: string | null
     images: ImageAPI[] | null
     description: string
@@ -92,6 +93,10 @@ export interface ImageAPI {
     url: string
 }
 
+export interface Sectors {
+    sectors: SectorAPI[]
+}
+
 export interface SectorInstance {
     name: string
     histogram: any[]
@@ -99,16 +104,37 @@ export interface SectorInstance {
     routes: RouteAPI[]
 }
 
-export async function fetchCrags(setCrags: (x: RootCragAPI[]) => void, setError: (x: any) => void, title?: string, year?: string) {
-    axios.get<RootCragAPI[]>(config.ROOT_PATH + 'root_data.json')
+export function fetchRootCrags() {
+    return axios.get<RootCragAPI[]>(config.ROOT_PATH + 'root_data_bought.json')
+}
+
+export async function fetchRootCragsFilter(setCrags: (x: RootCragAPI[]) => void, setError: (x: any) => void, title?: string, year?: string) {
+    fetchRootCrags()
         .then(r => {
             setCrags(r.data
                 .filter(r_1 => r_1.bought)
                 .filter(r_2 => title == null || (r_2.guide.title == title && r_2.guide.year == year))
-                .sort((a, b) => Number(url_to_id(a.url)) - Number(url_to_id(b.url)))
+                .sort((a, b) => Number(urlToId(a.url)) - Number(urlToId(b.url)))
             );
         }).catch(e => {
             console.error(e);
             setError(e);
         })
+}
+
+export async function fetchCrag(cragId: string) {
+    return axios.get<CragAPI>(`${config.ROOT_PATH}crags/${cragId}.json`)
+}
+
+export async function fetchApproach(cragId: string) {
+    return axios.get<ApproachAPI>(`${config.ROOT_PATH}approaches/${cragId}.json`)
+}
+
+export async function fetchSectors(cragId: string) {
+    return axios.get<Sectors>(`${config.ROOT_PATH}sectors/${cragId}.json`)
+}
+
+
+export async function fetchSectorInstance(cragId: string, sectorId: string) {
+    return axios.get<SectorInstance>(`${config.ROOT_PATH}sector_instance/${cragId}_${sectorId}.json`)
 }
